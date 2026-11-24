@@ -14,11 +14,13 @@ import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import {
   TEXTO_EVITAR, antecedentesParaIA, equipoInicial, etiquetasEvitar, type Evitar,
 } from '@/lib/cuestionario';
-import { generateRoutine, type GeneratorInput, type RoutineResult } from '@/lib/generador';
-import { avancesAplicables, generarRutinaConIA } from '@/lib/ia/rutina-ia';
+import { CATALOG, generateRoutine, type GeneratorInput, type RoutineResult } from '@/lib/generador';
+import { FALLAS_IA_AVISO, avancesAplicables, contarFallasIA, generarRutinaConIA } from '@/lib/ia/rutina-ia';
+import { nombreAmigable } from '@/lib/nombres';
 import {
-  SESIONES_PARA_AVANZAR, antecedentesUltimaSesion, progresionesListas, progresionesProximas,
-  textoUltimaSesion, type Progresion, type RegistroSesion,
+  SESIONES_DOLOR_AVISO, SESIONES_NO_LOGRADO, SESIONES_PARA_AVANZAR, antecedentesUltimaSesion, ejerciciosNoLogrados,
+  progresionesListas, progresionesProximas, sesionesSeguidasConDolor, textoUltimaSesion, type Progresion,
+  type RegistroSesion,
 } from '@/lib/sesion';
 
 // Servicio de IA: se configura en .env.local (ver .env.example). Sin URL, la app usa la rutina por reglas.
@@ -132,6 +134,8 @@ export default function HomeScreen() {
   const [generando, setGenerando] = useState(false);
   const [sesionActiva, setSesionActiva] = useState(false);
   const [avances, setAvances] = useState<Progresion[]>([]);
+  // Fallas seguidas de la IA en esta sesión de uso: con 3, se avisa que las rutinas salen solo de las reglas.
+  const [fallasIA, setFallasIA] = useState(0);
   const [editandoCuestionario, setEditandoCuestionario] = useState(false);
 
   // Las confirmaciones comienzan sin marcar en cada sesión: el estado puede cambiar de un día a otro.
@@ -162,11 +166,18 @@ export default function HomeScreen() {
   const hoy = FECHA.format(new Date());
   const textoEvitar = evitar.length ? evitar.map((e) => TEXTO_EVITAR[e].toLowerCase()).join(', ') : 'nada en particular';
 
+  // Ejercicios que no logró en sus últimas 3 sesiones: se cambian por su versión más fácil o se bajan de intensidad.
+  const noLogrados = ejerciciosNoLogrados(sesionesRecientes);
+  const idsCambiar = noLogrados.filter((a) => a.accion === 'cambiar').map((a) => a.id);
+  const idsReducir = noLogrados.filter((a) => a.accion === 'reducir').map((a) => a.id);
+  const nombreEjercicio = (id: string) => nombreAmigable(id, CATALOG[id]?.nombre ?? id).toLowerCase();
+  const dolorSeguidas = sesionesSeguidasConDolor(sesionesRecientes);
+
   // Progresión: dos sesiones fáciles y completas seguidas. Solo con IA; se muestra si cabe en la sesión elegida.
   const avancesListos = progresionesListas(sesionesRecientes);
   const segunSesion = (lista: Progresion[]) => (IA_URL && perfil && lista.length
     ? avancesAplicables({ nivel, duracion, equipo, filtroSuperado: true, modo: __DEV__ || DEMO ? 'borrador' : 'app',
-      excluir: { ids: [], familias: [], tags: etiquetasEvitar(evitar) } },
+      excluir: { ids: idsCambiar, familias: [], tags: etiquetasEvitar(evitar) }, noLogrados: idsReducir },
     { edad: perfil.edad, pesoKg: perfil.pesoKg, estaturaCm: perfil.estaturaCm, nivel: perfil.nivel }, lista)
     : []);
   const avancesHoy = segunSesion(avancesListos);
@@ -182,9 +193,11 @@ export default function HomeScreen() {
       duracion,
       equipo,
       filtroSuperado,
-      excluir: { ids: [], familias: [], tags: etiquetasEvitar(evitar) },
-      // Edad, peso y estatura fijan topes de carga, con o sin IA.
+      // Lo que la persona prefiere evitar y los ejercicios que no logró en 3 sesiones (se ofrece su versión más fácil).
+      excluir: { ids: idsCambiar, familias: [], tags: etiquetasEvitar(evitar) },
+      // Edad, peso y estatura fijan topes de carga, con o sin IA. A los no logrados sin versión más fácil, menos carga.
       perfilCarga: { edad: perfil.edad, pesoKg: perfil.pesoKg, estaturaCm: perfil.estaturaCm },
+      noLogrados: idsReducir,
       // Expo Go permite revisar borradores. Una app publicada exige
       // contenido habilitado; este modo no es una opción del formulario.
       modo: __DEV__ || DEMO ? 'borrador' : 'app',
@@ -202,6 +215,7 @@ export default function HomeScreen() {
             // Cómo le fue en la última sesión: la IA ajusta la próxima.
             ...(ultimaSesion ? { ultima_sesion: antecedentesUltimaSesion(ultimaSesion) } : {}),
           }, avancesListos);
+        setFallasIA((n) => contarFallasIA(n, generada));
         if (generada.rutina.principal.length === 0) {
           setRutina(null);
           alerta('No se pudo generar una rutina', generada.rutina.mensajes.join('\n') ||
@@ -393,10 +407,24 @@ export default function HomeScreen() {
               <View style={styles.tarjeta}>
                 <Text style={styles.subtitulo} accessibilityRole="header">Antes de empezar</Text>
                 <Text style={styles.ayuda}>Marca únicamente lo que sea cierto hoy.</Text>
-                {ultimaSesion?.dolor ? (
+                {dolorSeguidas >= SESIONES_DOLOR_AVISO ? (
+                  <Text style={[styles.alerta, styles.alertaFirme]} accessibilityRole="alert">
+                    Sentiste dolor en tus últimas {dolorSeguidas} sesiones. Si presentas dolor constante, lo
+                    recomendable es consultar con un especialista antes de seguir entrenando.
+                  </Text>
+                ) : ultimaSesion?.dolor ? (
                   <Text style={styles.alerta} accessibilityRole="alert">
                     En tu última sesión sentiste dolor o molestias. Si todavía lo sientes, hoy no entrenes y consulta
                     a un profesional de la salud.
+                  </Text>
+                ) : null}
+                {noLogrados.length ? (
+                  <Text style={styles.ayuda} accessibilityLiveRegion="polite">
+                    Bajamos la dificultad de {noLogrados.map((a) => a.accion === 'cambiar' && a.a
+                      ? `${nombreEjercicio(a.id)} (hoy: ${nombreEjercicio(a.a)})`
+                      : `${nombreEjercicio(a.id)} (con menos repeticiones)`).join(', ')}, porque no lo
+                    completaste en tus últimas {SESIONES_NO_LOGRADO} sesiones. Con {SESIONES_PARA_AVANZAR} sesiones
+                    seguidas fáciles y completas vuelves a la versión original.
                   </Text>
                 ) : null}
                 <Casilla
@@ -433,6 +461,12 @@ export default function HomeScreen() {
               {!filtroSuperado ? (
                 <Text style={styles.ayudaCentrada} accessibilityLiveRegion="polite">
                   Para continuar, ambas afirmaciones deben ser ciertas.
+                </Text>
+              ) : null}
+              {IA_URL && fallasIA >= FALLAS_IA_AVISO ? (
+                <Text style={styles.ayudaCentrada} accessibilityLiveRegion="polite">
+                  La IA no está respondiendo ({fallasIA} intentos seguidos). Tus rutinas se están armando con las reglas
+                  de Kinetia, que aplican los mismos límites de seguridad.
                 </Text>
               ) : null}
             </View>
@@ -541,4 +575,5 @@ const styles = StyleSheet.create({
   enlace: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   enlaceTexto: { ...TIPO.apoyo, fontSize: 14.5, fontWeight: '600', color: T.acentoTexto },
   alerta: { ...TIPO.apoyo, color: T.alerta, backgroundColor: T.alertaFondo, padding: 12, borderRadius: 14 },
+  alertaFirme: { fontWeight: '700' },
 });

@@ -7,13 +7,15 @@
  *   ANTHROPIC_API_KEY  clave de la API (obligatoria salvo en modo simulado)
  *   ANTHROPIC_WORKSPACE_ID  solo si la clave no está asociada a un workspace
  *   KINETIA_TOKEN      si se define, la app debe enviarla en la cabecera x-kinetia-token
- *   KINETIA_MODELO     modelo de Claude (por defecto claude-haiku-5-5)
+ *   KINETIA_MODELO     modelo de Claude (por defecto claude-sonnet-5-5)
  *   KINETIA_SIMULADO   "1" para responder sin llamar a la API (pruebas y demo sin clave)
  */
 
 // 0.2: cada variante trae su tope por edad y peso (calculado por la app) y la lista de reglas aplicadas.
 export const VERSION_CONTRATO = 'kinetia-rutina-ia-0.2';
-const MODELO_POR_DEFECTO = 'claude-haiku-5-5';
+// Sonnet 5.5 desde el 24-11-2026: en la comparación con el preparador acertó 30 de 30 historias (Haiku 5.5: 29 de 30),
+// fue más consistente y tarda unos 11 s en promedio. Haiku sigue disponible con KINETIA_MODELO=claude-haiku-5-5.
+export const MODELO_POR_DEFECTO = 'claude-sonnet-5-5';
 const URL_API = 'https://api.anthropic.com/v1/messages';
 const INTENSIDADES = ['completa', 'reducida', 'minima'];
 const DESCANSOS = ['estandar', 'ampliado'];
@@ -239,7 +241,11 @@ export function normalizarSalida(solicitud, salida, modelo) {
   return { modelo, resumen: limpiarTexto(salida.resumen).slice(0, 500), cupos };
 }
 
-export async function pedirAClaude(solicitud, env, fetchImpl = fetch) {
+/**
+ * Pide la rutina a Claude. `alUsar` (opcional) recibe el consumo de tokens que informa la API (`usage`); lo usan las
+ * herramientas de evaluación para calcular el costo por rutina. La respuesta a la app no cambia.
+ */
+export async function pedirAClaude(solicitud, env, fetchImpl = fetch, alUsar = null) {
   const modelo = env.KINETIA_MODELO || MODELO_POR_DEFECTO;
   const res = await fetchImpl(URL_API, {
     method: 'POST',
@@ -252,8 +258,8 @@ export async function pedirAClaude(solicitud, env, fetchImpl = fetch) {
     },
     body: JSON.stringify({
       model: modelo,
-      // Haiku 5.5 piensa de forma adaptativa por defecto y esos tokens cuentan en max_tokens: con 2000, el 7 % de
-      // las respuestas quedaba cortado antes del JSON (evaluación del 30-10). 16000 es el valor de la guía oficial.
+      // Los modelos 5.5 piensan de forma adaptativa por defecto y esos tokens cuentan en max_tokens: con 2000, el 7 %
+      // de las respuestas de Haiku quedaba cortado antes del JSON (evaluación del 30-10). 16000 es el valor de la guía.
       max_tokens: 16000,
       system: PROMPT_SISTEMA,
       messages: [{ role: 'user', content: construirMensaje(solicitud) }],
@@ -266,6 +272,7 @@ export async function pedirAClaude(solicitud, env, fetchImpl = fetch) {
   }
   if (cuerpo?.stop_reason === 'refusal') throw new Error('La IA no generó la rutina (rechazo).');
   if (cuerpo?.stop_reason === 'max_tokens') throw new Error('La respuesta de la IA quedó incompleta.');
+  if (typeof alUsar === 'function' && cuerpo?.usage) alUsar(cuerpo.usage);
   const bloque = (cuerpo?.content ?? []).find((b) => b.type === 'text');
   if (!bloque) throw new Error('La IA no devolvió texto.');
   return normalizarSalida(solicitud, JSON.parse(bloque.text), modelo);

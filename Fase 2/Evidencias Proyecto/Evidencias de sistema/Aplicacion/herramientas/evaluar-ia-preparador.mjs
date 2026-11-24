@@ -9,6 +9,7 @@
  *   $env:ANTHROPIC_API_KEY="sk-ant-..."      (si la ventana aún no la tiene)
  *   node herramientas\evaluar-ia-preparador.mjs
  * Opcional: $env:KINETIA_REPETICIONES="3"  (veces que se pregunta cada caso; por defecto 3)
+ * Opcional: $env:KINETIA_MODELO="claude-haiku-5-5"  (otro modelo; por defecto el del servidor, claude-sonnet-5-5)
  * Opcional: una etiqueta para no sobrescribir corridas anteriores, p. ej.:
  *   node herramientas\evaluar-ia-preparador.mjs calibrada   →  resultado_evaluacion_ia_calibrada.json
  *
@@ -55,8 +56,8 @@ const resultados = previo ? previo.resultados.filter((x) => !x.error) : [];
 const totalPrevisto = previo ? previo.total_previsto : tareas.length;
 const inicio = Date.now();
 const guardar = () => fs.writeFileSync(salida, JSON.stringify({
-  version: 'evaluacion-ia-preparador-0.1', fecha: previo?.fecha ?? new Date().toISOString(),
-  modelo: process.env.KINETIA_MODELO || 'claude-haiku-5-5', contrato: srv.VERSION_CONTRATO, etiqueta: etiqueta || null,
+  version: 'evaluacion-ia-preparador-0.2', fecha: previo?.fecha ?? new Date().toISOString(),
+  modelo: process.env.KINETIA_MODELO || srv.MODELO_POR_DEFECTO, contrato: srv.VERSION_CONTRATO, etiqueta: etiqueta || null,
   servidor_sha256: previo?.servidor_sha256 ?? huellaServidor,
   ...(previo ? { completado: { fecha: new Date().toISOString(), servidor_sha256: huellaServidor, consultas: tareas.length } } : {}),
   repeticiones: previo?.repeticiones ?? REPETICIONES, total_previsto: totalPrevisto, resultados,
@@ -66,7 +67,10 @@ async function preguntar(c) {
   srv.validarSolicitud(c.solicitud);
   for (let intento = 1; ; intento += 1) {
     try {
-      return await srv.pedirAClaude(c.solicitud, process.env);
+      let uso = null;
+      const t0 = Date.now();
+      const r = await srv.pedirAClaude(c.solicitud, process.env, fetch, (u) => { uso = u; });
+      return { ...r, ms: Date.now() - t0, uso };
     } catch (error) {
       const reintentable = /respondió (429|5\d\d)|fetch failed|ECONNRESET|ETIMEDOUT/.test(String(error?.message));
       if (!reintentable || intento >= 3) throw error;
@@ -84,7 +88,8 @@ async function trabajador() {
       const r = await preguntar(c);
       const cupo = r.cupos.find((x) => x.familia === c.cupo);
       resultados.push({ ...base, eleccion: cupo.ejercicio, series: cupo.series, intensidad: cupo.intensidad,
-        descanso: cupo.descanso, motivo: cupo.motivo, resumen: r.resumen, modelo: r.modelo });
+        descanso: cupo.descanso, motivo: cupo.motivo, resumen: r.resumen, modelo: r.modelo, ms: r.ms,
+        tokens_entrada: r.uso?.input_tokens ?? null, tokens_salida: r.uso?.output_tokens ?? null });
       const marca = c.preferencia === 'EMPATE' ? '·' : cupo.ejercicio === c.preferencia ? '✓' : '✗';
       console.log(`[${resultados.length}/${totalPrevisto}] ${c.id} (${rep}) → ${cupo.ejercicio} ${marca} preparador: ${c.preferencia}`);
     } catch (error) {

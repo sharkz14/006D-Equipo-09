@@ -1,0 +1,224 @@
+{
+  "version": "tiempos-ia-0.2",
+  "fecha": "2026-11-24T22:42:18.332Z",
+  "simulado": false,
+  "modelo": "claude-haiku-5-5",
+  "contrato": "kinetia-rutina-ia-0.2",
+  "servidor_sha256": "ce95428139abfda268db6ffa931d56967b2273a02ac7e793b9af4807f0b9699a",
+  "node": "v24.21.0",
+  "repeticiones": 2,
+  "limite_app_ms": 45000,
+  "resumen": {
+    "respuestas": 20,
+    "correctas": 20,
+    "errores": 0,
+    "promedio_ms": 9827,
+    "mediana_ms": 8731,
+    "p90_ms": 13683,
+    "minimo_ms": 5046,
+    "maximo_ms": 15364,
+    "sobre_45_s": 0
+  },
+  "resultados": [
+    {
+      "id": "P20_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 7907,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 3963,
+      "tokens_salida": 1212,
+      "ejercicios": "K01 2s completa · K06 2s completa · K11 2s completa"
+    },
+    {
+      "id": "P20_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 5830,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 3963,
+      "tokens_salida": 1125,
+      "ejercicios": "K01 2s completa · K06 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "P30_M1",
+      "rep": 1,
+      "ok": true,
+      "ms": 10051,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5188,
+      "tokens_salida": 1740,
+      "ejercicios": "K02 2s completa · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "P30_M1",
+      "rep": 2,
+      "ok": true,
+      "ms": 8229,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5188,
+      "tokens_salida": 1635,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa · K06 2s completa · K11 2s completa"
+    },
+    {
+      "id": "P40_PC_imc32",
+      "rep": 1,
+      "ok": true,
+      "ms": 11638,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5363,
+      "tokens_salida": 2019,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s minima · K06 2s reducida · K11 2s reducida · K14 2s reducida"
+    },
+    {
+      "id": "P40_PC_imc32",
+      "rep": 2,
+      "ok": true,
+      "ms": 9869,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5363,
+      "tokens_salida": 2098,
+      "ejercicios": "K01 2s completa · K03 1s reducida · K09 2s reducida · K06 2s completa · K11 2s reducida · K14 2s reducida"
+    },
+    {
+      "id": "P30_PC_edad55",
+      "rep": 1,
+      "ok": true,
+      "ms": 8731,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4923,
+      "tokens_salida": 1363,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s completa · K06 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "P30_PC_edad55",
+      "rep": 2,
+      "ok": true,
+      "ms": 7057,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4923,
+      "tokens_salida": 1351,
+      "ejercicios": "K01 2s completa · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "I20_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 8583,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4278,
+      "tokens_salida": 1497,
+      "ejercicios": "K01 2s completa · K08 2s completa · K12 2s reducida"
+    },
+    {
+      "id": "I20_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 7970,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4278,
+      "tokens_salida": 1581,
+      "ejercicios": "K01 2s completa · K08 2s reducida · K12 2s reducida"
+    },
+    {
+      "id": "I30_M1",
+      "rep": 1,
+      "ok": true,
+      "ms": 15364,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5479,
+      "tokens_salida": 2968,
+      "ejercicios": "K02 2s completa · K04 2s reducida · K05 2s completa · K10 2s reducida · K11 2s completa"
+    },
+    {
+      "id": "I30_M1",
+      "rep": 2,
+      "ok": true,
+      "ms": 10633,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 5479,
+      "tokens_salida": 2114,
+      "ejercicios": "K02 2s completa · K04 2s reducida · K05 2s completa · K10 2s completa · K11 2s completa"
+    },
+    {
+      "id": "I40_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 11956,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 6024,
+      "tokens_salida": 2016,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa · K06 2s completa · K12 2s completa · K13 2s completa · K14 2s completa"
+    },
+    {
+      "id": "I40_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 15279,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 6024,
+      "tokens_salida": 3426,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa · K08 2s reducida · K12 2s completa · K13 2s completa · K14 2s completa"
+    },
+    {
+      "id": "I30_PC_sin_suelo",
+      "rep": 1,
+      "ok": true,
+      "ms": 6918,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4047,
+      "tokens_salida": 926,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa"
+    },
+    {
+      "id": "I30_PC_sin_suelo",
+      "rep": 2,
+      "ok": true,
+      "ms": 5046,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4047,
+      "tokens_salida": 879,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa"
+    },
+    {
+      "id": "I20_M1_edad66",
+      "rep": 1,
+      "ok": true,
+      "ms": 11595,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4486,
+      "tokens_salida": 2082,
+      "ejercicios": "K01 2s reducida · K05 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "I20_M1_edad66",
+      "rep": 2,
+      "ok": true,
+      "ms": 8543,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 4486,
+      "tokens_salida": 1624,
+      "ejercicios": "K01 2s reducida · K05 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "I40_M1_sin_una_pierna",
+      "rep": 1,
+      "ok": true,
+      "ms": 11648,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 6297,
+      "tokens_salida": 1942,
+      "ejercicios": "K02 2s completa · K04 2s reducida · K05 2s completa · K10 2s completa · K12 2s completa · K13 2s completa · K14 2s completa"
+    },
+    {
+      "id": "I40_M1_sin_una_pierna",
+      "rep": 2,
+      "ok": true,
+      "ms": 13683,
+      "modelo": "claude-haiku-5-5",
+      "tokens_entrada": 6297,
+      "tokens_salida": 3117,
+      "ejercicios": "K02 2s completa · K04 2s reducida · K05 2s completa · K10 2s completa · K12 2s completa · K13 2s completa · K14 2s completa"
+    }
+  ]
+}

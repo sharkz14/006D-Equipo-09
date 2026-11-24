@@ -51,15 +51,27 @@ export interface RespuestaRutinaIA {
     descanso: 'estandar' | 'ampliado'; motivo: string }[];
 }
 
+/** `intentoIA`: se intentó usar el servicio de IA y falló (cuenta para el aviso de fallas seguidas). */
 export type ResultadoRutinaIA =
   | { origen: 'ia'; rutina: RoutineResult; resumen: string; modelo: string; avances: Progresion[] }
-  | { origen: 'reglas'; rutina: RoutineResult; aviso: string };
+  | { origen: 'reglas'; rutina: RoutineResult; aviso: string; intentoIA: boolean };
 
 export interface OpcionesIA {
   url?: string;
   token?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Espera antes del único reintento (por defecto 1,5 s). */
+  reintentoMs?: number;
+}
+
+/** Fallas seguidas de la IA para avisar que las rutinas se están armando solo con reglas. */
+export const FALLAS_IA_AVISO = 3;
+
+/** Lleva la cuenta de fallas seguidas: vuelve a 0 cuando la IA responde; no cuenta si no se intentó usarla. */
+export function contarFallasIA(previas: number, resultado: ResultadoRutinaIA): number {
+  if (resultado.origen === 'ia') return 0;
+  return resultado.intentoIA ? previas + 1 : previas;
 }
 
 /** Los topes se calculan con el mismo perfil que se envía a la IA. */
@@ -154,7 +166,8 @@ export async function generarRutinaConIA(entradaSesion: GeneratorInput, perfil: 
   // Con o sin IA, la rutina respeta los topes por edad y peso de este perfil.
   const input = conPerfilCarga(entradaSesion, perfil);
   const plan = planCupos(input);
-  const respaldo = (aviso: string): ResultadoRutinaIA => ({ origen: 'reglas', rutina: plan.respaldo, aviso });
+  const respaldo = (aviso: string, intentoIA = false): ResultadoRutinaIA =>
+    ({ origen: 'reglas', rutina: plan.respaldo, aviso, intentoIA });
   if (plan.estado !== 'ok') return respaldo('La configuración no permite generar una rutina.');
   if (!opciones.url) return respaldo('La generación con IA no está configurada en esta versión.');
   const solicitud = prepararSolicitudIA(input, perfil, antecedentes, avances);
@@ -162,32 +175,48 @@ export async function generarRutinaConIA(entradaSesion: GeneratorInput, perfil: 
   if (!solicitud) return respaldo('La configuración no permite generar una rutina.');
 
   const fetchImpl = opciones.fetchImpl ?? fetch;
-  const controlador = new AbortController();
-  // 45 s: la IA puede pensar antes de responder (las respuestas típicas tardan unos 10 s).
-  const temporizador = setTimeout(() => controlador.abort(), opciones.timeoutMs ?? 45000);
-  try {
-    const res = await fetchImpl(opciones.url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json',
-        ...(opciones.token ? { 'x-kinetia-token': opciones.token } : {}) },
-      body: JSON.stringify(solicitud),
-      signal: controlador.signal,
-    });
-    if (!res.ok) return respaldo(`El servicio de IA respondió con un error (${res.status}).`);
-    const respuesta = parsearRespuestaIA(await res.json());
-    const rutina = aplicarRespuestaIA(input, respuesta);
-    return { origen: 'ia', rutina, resumen: respuesta.resumen, modelo: respuesta.modelo,
-      avances: aplicados.filter(a => rutina.principal.some(x => x.id === a.exigente)) };
-  } catch (error) {
-    const motivo = controlador.signal.aborted
-      ? 'La IA tardó demasiado en responder.'
-      : error instanceof SyntaxError
-        ? 'El servicio de IA devolvió una respuesta ilegible.'
-        : error instanceof Error && /compatible|cupo|dosis|motivo|formato|montar/.test(error.message)
-          ? `La propuesta de la IA no pasó la validación: ${error.message}`
-          : 'No se pudo conectar con el servicio de IA.';
-    return respaldo(`${motivo} Se usó la rutina habitual.`);
-  } finally {
-    clearTimeout(temporizador);
+  // Un reintento solo ante fallas rápidas y pasajeras (sin conexión, servicio saturado o caído). No se reintenta si
+  // ya se esperó el tiempo máximo, si el servicio rechazó la solicitud ni si la respuesta no pasó la validación.
+  for (let intento = 1; ; intento += 1) {
+    const controlador = new AbortController();
+    // 45 s: la IA puede pensar antes de responder (las respuestas típicas tardan unos 10 s).
+    const temporizador = setTimeout(() => controlador.abort(), opciones.timeoutMs ?? 45000);
+    let reintentar = false;
+    try {
+      const res = await fetchImpl(opciones.url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json',
+          ...(opciones.token ? { 'x-kinetia-token': opciones.token } : {}) },
+        body: JSON.stringify(solicitud),
+        signal: controlador.signal,
+      });
+      if (!res.ok) {
+        if ((res.status === 429 || res.status >= 500) && intento === 1) reintentar = true;
+        else return respaldo(`El servicio de IA respondió con un error (${res.status}).`, true);
+      } else {
+        const respuesta = parsearRespuestaIA(await res.json());
+        const rutina = aplicarRespuestaIA(input, respuesta);
+        return { origen: 'ia', rutina, resumen: respuesta.resumen, modelo: respuesta.modelo,
+          avances: aplicados.filter(a => rutina.principal.some(x => x.id === a.exigente)) };
+      }
+    } catch (error) {
+      const sinConexion = !controlador.signal.aborted && !(error instanceof SyntaxError) &&
+        !(error instanceof Error && /compatible|cupo|dosis|motivo|formato|montar/.test(error.message));
+      if (sinConexion && intento === 1) {
+        reintentar = true;
+      } else {
+        const motivo = controlador.signal.aborted
+          ? 'La IA tardó demasiado en responder.'
+          : error instanceof SyntaxError
+            ? 'El servicio de IA devolvió una respuesta ilegible.'
+            : !sinConexion
+              ? `La propuesta de la IA no pasó la validación: ${(error as Error).message}`
+              : 'No se pudo conectar con el servicio de IA.';
+        return respaldo(`${motivo} Se usó la rutina habitual.`, true);
+      }
+    } finally {
+      clearTimeout(temporizador);
+    }
+    if (reintentar) await new Promise(ok => setTimeout(ok, opciones.reintentoMs ?? 1500));
   }
 }

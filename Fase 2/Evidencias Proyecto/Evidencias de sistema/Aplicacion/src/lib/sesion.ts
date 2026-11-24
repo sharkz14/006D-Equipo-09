@@ -299,3 +299,74 @@ export function progresionesProximas(recientes: readonly RegistroSesion[], ahora
   if (diasDesde(ultima.fecha, ahora) > VIGENCIA_DIAS) return [];
   return PROGRESIONES.filter((p) => ultima.ejercicios.some((e) => e.id === p.basica && e.hechas >= e.series));
 }
+
+// ---------------------------------------------------------------------------
+// Fallas repetidas: qué hace Kinetia si la persona no logra un ejercicio o siente dolor varias veces seguidas.
+
+/** Sesiones seguidas sin completar un ejercicio para bajarle la dificultad. */
+export const SESIONES_NO_LOGRADO = 3;
+/** Sesiones seguidas con dolor para mostrar el aviso firme. */
+export const SESIONES_DOLOR_AVISO = 3;
+
+/** Variante más fácil del mismo movimiento (misma familia y cupo). Las que no aparecen se mantienen con menos carga. */
+export const VARIANTE_MAS_FACIL: Readonly<Record<string, string>> = {
+  K02: 'K01', // sentadilla goblet → sentadilla corporal
+  K04: 'K03', // split squat goblet → split squat corporal
+  K07: 'K06', // puente con mancuerna → puente bilateral
+  K08: 'K06', // puente a una pierna → puente bilateral
+  K10: 'K09', // talones goblet → talones corporal
+  K12: 'K11', // dead bug con extensión → dead bug inicial
+};
+
+export interface AjusteNoLogrado {
+  id: string;
+  /** «cambiar»: se ofrece la variante más fácil; «reducir»: se mantiene con intensidad reducida. */
+  accion: 'cambiar' | 'reducir';
+  /** Variante que la reemplaza (solo con «cambiar»). */
+  a?: string;
+}
+
+/**
+ * Cómo le fue con un ejercicio en una sesión. «sin_dato»: no apareció, o la persona dejó la sesión antes de llegar a él
+ * (no hizo ese ni ninguno de los siguientes). Si lo intentó o lo saltó y siguió con otros, cuenta como no logrado.
+ */
+function resultadoEjercicio(r: RegistroSesion, id: string): 'logrado' | 'no_logrado' | 'sin_dato' {
+  const i = r.ejercicios.findIndex((e) => e.id === id);
+  if (i < 0) return 'sin_dato';
+  const e = r.ejercicios[i];
+  if (e.hechas >= e.series) return 'logrado';
+  return e.hechas > 0 || r.ejercicios.slice(i + 1).some((x) => x.hechas > 0) ? 'no_logrado' : 'sin_dato';
+}
+
+/**
+ * Ejercicios que la persona no completó (menos series de las indicadas) en las últimas 3 sesiones en que los intentó.
+ * No cuentan las sesiones detenidas por dolor (eso lo cubre el aviso de dolor) ni los ejercicios a los que no llegó.
+ * El ajuste deja de aplicarse con 2 sesiones seguidas fáciles y completas después de la última falla (la misma regla
+ * que la progresión) o a los 30 días. `recientes` va de la más reciente a la más antigua.
+ */
+export function ejerciciosNoLogrados(recientes: readonly RegistroSesion[], ahora = new Date()): AjusteNoLogrado[] {
+  const validas = recientes.filter((r) => !r.detenidaPorDolor);
+  const ids = [...new Set(validas.flatMap((r) => r.ejercicios.map((e) => e.id)))];
+  const ajustes: AjusteNoLogrado[] = [];
+  for (const id of ids) {
+    const conDato = validas.filter((r) => resultadoEjercicio(r, id) !== 'sin_dato').slice(0, SESIONES_NO_LOGRADO);
+    if (conDato.length < SESIONES_NO_LOGRADO) continue;
+    if (!conDato.every((r) => resultadoEjercicio(r, id) === 'no_logrado')) continue;
+    const ultimaFalla = conDato[0];
+    if (diasDesde(ultimaFalla.fecha, ahora) > VIGENCIA_DIAS) continue;
+    if (rachaFacil(recientes.slice(0, recientes.indexOf(ultimaFalla))) >= SESIONES_PARA_AVANZAR) continue;
+    const a = VARIANTE_MAS_FACIL[id];
+    ajustes.push(a ? { id, accion: 'cambiar', a } : { id, accion: 'reducir' });
+  }
+  return ajustes;
+}
+
+/** Sesiones seguidas, desde la más reciente, en que la persona sintió dolor o detuvo la sesión por dolor. */
+export function sesionesSeguidasConDolor(recientes: readonly RegistroSesion[]): number {
+  let n = 0;
+  for (const r of recientes) {
+    if (!r.dolor && !r.detenidaPorDolor) break;
+    n += 1;
+  }
+  return n;
+}

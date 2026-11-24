@@ -16,13 +16,16 @@ equivoca, usa la rutina por reglas.
 - **Cuestionario inicial** adaptativo: perfil (edad, peso, estatura), estilos de baile, experiencia y lo que se prefiere
   evitar. El perfil se puede consultar, editar y eliminar (SQLite local).
 - **Preparar la sesión:** ajustes del día y dos confirmaciones de seguridad obligatorias antes de generar la rutina.
-- **Rutina con IA:** elección y dosis con el porqué de cada ejercicio, validada por el motor. Si la IA falla, usa la
-  rutina por reglas y avisa el motivo.
+- **Rutina con IA** (Claude Sonnet 5.5): elección y dosis con el porqué de cada ejercicio, validada por el motor. Si la
+  IA falla, reintenta una vez; si no, usa la rutina por reglas y avisa el motivo.
 - **Límites de carga por edad e IMC**, que se aplican con o sin IA.
 - **Sesión guiada** paso a paso, con 18 animaciones propias, técnica paso a paso, descansos cronometrados y
   «Detener por dolor».
 - **Registro y progresión:** «¿Cómo te fue?» ajusta la próxima rutina. Con dos sesiones seguidas fáciles, completas y
   sin molestias, se avanza a una variante más exigente.
+- **Si algo falla varias veces:** con 3 fallas seguidas de la IA, avisa que las rutinas salen de las reglas; si un
+  ejercicio queda sin completar en 3 sesiones, se cambia por su versión más fácil o se baja su intensidad; con dolor en
+  3 sesiones seguidas, recomienda consultar con un especialista.
 - **Versión web** con el servicio de IA en la misma dirección (Cloudflare Pages).
 
 ## Cómo abrirla en el PC (Android)
@@ -83,7 +86,8 @@ El [manual de usuario](../../Evidencias%20de%20documentaci%C3%B3n/Kinetia_manual
 | `EXPO_PUBLIC_KINETIA_IA_TOKEN` | App (`.env.local`) | Opcional; debe coincidir con `KINETIA_TOKEN`. No es secreto. |
 | `EXPO_PUBLIC_KINETIA_DEMO` | App (web) | Modo demostración: muestra las fichas en borrador con el aviso de prototipo. |
 | `ANTHROPIC_API_KEY` | Servidor (secreto) | Clave de la API de Claude. |
-| `KINETIA_MODELO` | Servidor | Modelo de Claude; por defecto, `claude-haiku-5-5`. |
+| `KINETIA_MODELO` | Servidor | Modelo de Claude; por defecto, `claude-sonnet-5-5` (también admite `claude-haiku-5-5`). |
+| `KINETIA_TOKEN_APP` | Servidor web (secreto) | Contraseña de la app instalada (APK): sin ella, solo la propia página puede pedir rutinas. |
 | `KINETIA_SIMULADO` | Servidor | `1` = modo de prueba, sin clave ni costo. |
 | `KINETIA_TOKEN` | Servidor | Opcional: exige un token compartido. |
 | `PORT` | Servidor local | Puerto; por defecto, 8787. |
@@ -111,7 +115,7 @@ La clave se guarda una sola vez como secreto `ANTHROPIC_API_KEY` en el panel de 
 | `src/lib/cuestionario.ts`, `sesion.ts` | Reglas del cuestionario, pasos de la sesión, registro y progresión. |
 | `src/lib/fichas.ts`, `nombres.ts` | Fichas técnicas y nombres amigables de los ejercicios. |
 | `servidor/` | Servicio de IA (`kinetia-ia.mjs`), servidor local, sitio web de Cloudflare y prueba de la clave. |
-| `herramientas/` | Preparar la web, optimizar animaciones, evaluar la IA, medir sus tiempos y guardar las respuestas usadas en las capturas del manual. |
+| `herramientas/` | Preparar la web, optimizar animaciones, evaluar la IA, medir sus tiempos, comparar modelos y guardar las respuestas usadas en las capturas del manual. |
 | `evidencias/` | Animaciones originales y la evaluación de la IA con el preparador físico. |
 | `pruebas/` | Pruebas automáticas, sus resultados y cómo correrlas. |
 | `assets/images/ejercicios/` | Animaciones optimizadas que usa la app. |
@@ -121,8 +125,11 @@ para evaluar la IA; el flujo actual no los usa.
 
 ## Pruebas
 
-71 pruebas automáticas (unitarias, de integración y de seguridad), todas correctas al 06-11-2026, más una prueba de
-rendimiento que mide tiempos.
+82 pruebas automáticas (unitarias, de integración, de seguridad y de fallas repetidas), todas correctas al 24-11-2026,
+más una prueba de rendimiento que mide tiempos.
+
+La comparación entre Claude Haiku 5.5 y Sonnet 5.5 (mismas pruebas con el preparador y mismos tiempos) se hace con
+`herramientas/comparar-modelos.mjs`; sus resultados están en `herramientas/resultado_comparacion_modelos.json`.
 
 La revisión de tipos (`npx tsc --noEmit`) no da errores. Los scripts, sus resultados y cómo correrlos están en
 [`pruebas/`](pruebas/LEEME.md).

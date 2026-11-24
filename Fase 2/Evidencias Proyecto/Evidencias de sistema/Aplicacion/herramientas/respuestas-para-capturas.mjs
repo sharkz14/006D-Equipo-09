@@ -45,5 +45,5 @@ for (const c of casos) {
   }
 }
 fs.writeFileSync(salida, JSON.stringify({ version: 'respuestas-capturas-0.1', fecha: new Date().toISOString(),
-  modelo: process.env.KINETIA_MODELO || 'claude-haiku-5-5', contrato: srv.VERSION_CONTRATO, respuestas }, null, 2) + '\n');
+  modelo: process.env.KINETIA_MODELO || srv.MODELO_POR_DEFECTO, contrato: srv.VERSION_CONTRATO, respuestas }, null, 2) + '\n');
 console.log(`\nListo. Guardado en herramientas\\${path.basename(salida)}`);

@@ -9,6 +9,8 @@
  *   $env:ANTHROPIC_API_KEY="sk-ant-..."      (si la ventana aún no la tiene)
  *   node herramientas\medir-tiempos-ia.mjs
  * Prueba sin clave ni gasto (no llama a Claude):  $env:KINETIA_SIMULADO="1" ; node herramientas\medir-tiempos-ia.mjs
+ * Otro modelo, con una etiqueta para no sobrescribir la medición anterior:
+ *   $env:KINETIA_MODELO="claude-haiku-5-5" ; node herramientas\medir-tiempos-ia.mjs haiku
  *
  * Resultado: herramientas\resultado_tiempos_ia.json (o resultado_tiempos_ia_simulado.json en la prueba sin clave).
  */
@@ -26,14 +28,16 @@ const REPETICIONES = 2;
 const LIMITE_APP_MS = 45000;     // lo que espera la app antes de usar la rutina por reglas
 const CORTE_MS = 120000;         // aquí se espera más, para medir también las respuestas lentas
 const simulado = process.env.KINETIA_SIMULADO === '1';
-const salida = path.join(aqui, simulado ? 'resultado_tiempos_ia_simulado.json' : 'resultado_tiempos_ia.json');
+const etiqueta = (process.argv[2] ?? '').replace(/[^a-z0-9_-]/gi, '');
+const salida = path.join(aqui, simulado ? 'resultado_tiempos_ia_simulado.json'
+  : `resultado_tiempos_ia${etiqueta ? `_${etiqueta}` : ''}.json`);
 
 if (!simulado && !process.env.ANTHROPIC_API_KEY) {
   console.error('Falta la clave. En esta ventana escribe:  $env:ANTHROPIC_API_KEY="sk-ant-..."  y vuelve a ejecutar.');
   process.exit(1);
 }
 if (!simulado && fs.existsSync(salida)) {
-  console.error(`Ya existe ${path.basename(salida)}. Renómbralo o bórralo si quieres medir de nuevo.`);
+  console.error(`Ya existe ${path.basename(salida)}. Usa otra etiqueta, por ejemplo: node herramientas\\medir-tiempos-ia.mjs v2`);
   process.exit(1);
 }
 
@@ -42,12 +46,14 @@ const limpiar = (texto) => String(texto ?? '').replace(/sk-ant-[A-Za-z0-9_-]+/g,
 const conCorte = (url, opciones) => fetch(url, { ...opciones, signal: AbortSignal.timeout(CORTE_MS) });
 const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+let ultimoUso = null;
 async function pedir(solicitud) {
+  ultimoUso = null;
   if (simulado) {
     await pausa(50);
     return srv.respuestaSimulada(solicitud);
   }
-  return srv.pedirAClaude(solicitud, process.env, conCorte);
+  return srv.pedirAClaude(solicitud, process.env, conCorte, (u) => { ultimoUso = u; });
 }
 
 const tareas = casos.flatMap((c) => Array.from({ length: REPETICIONES }, (_, i) => ({ c, rep: i + 1 })));
@@ -60,6 +66,7 @@ for (const [i, { c, rep }] of tareas.entries()) {
     const r = await pedir(c.solicitud);
     const ms = Math.round(performance.now() - inicio);
     resultados.push({ id: c.id, rep, ok: true, ms, modelo: r.modelo,
+      tokens_entrada: ultimoUso?.input_tokens ?? null, tokens_salida: ultimoUso?.output_tokens ?? null,
       ejercicios: r.cupos.map((x) => `${x.ejercicio} ${x.series}s ${x.intensidad}`).join(' · ') });
     console.log(`[${i + 1}/${tareas.length}] ${c.id} (${rep}) → ${(ms / 1000).toFixed(1)} s ${ms > LIMITE_APP_MS ? '⚠ más de 45 s' : '✓'}`);
   } catch (error) {
@@ -84,8 +91,8 @@ const resumen = {
   sobre_45_s: ok.filter((ms) => ms > LIMITE_APP_MS).length,
 };
 fs.writeFileSync(salida, JSON.stringify({
-  version: 'tiempos-ia-0.1', fecha: new Date().toISOString(), simulado,
-  modelo: simulado ? 'simulado' : process.env.KINETIA_MODELO || 'claude-haiku-5-5', contrato: srv.VERSION_CONTRATO,
+  version: 'tiempos-ia-0.2', fecha: new Date().toISOString(), simulado,
+  modelo: simulado ? 'simulado' : process.env.KINETIA_MODELO || srv.MODELO_POR_DEFECTO, contrato: srv.VERSION_CONTRATO,
   servidor_sha256: createHash('sha256').update(fs.readFileSync(rutaServidor)).digest('hex'),
   node: process.version, repeticiones: REPETICIONES, limite_app_ms: LIMITE_APP_MS, resumen, resultados,
 }, null, 2) + '\n');

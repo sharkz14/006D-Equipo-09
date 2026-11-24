@@ -10,7 +10,7 @@
  */
 import type { Intensidad, Level } from './generador';
 
-export const VERSION_CARGA = 'carga-0.1';
+export const VERSION_CARGA = 'carga-0.2';
 
 export interface PerfilCarga {
   edad: number;
@@ -18,7 +18,7 @@ export interface PerfilCarga {
   estaturaCm: number;
 }
 
-export type IdReglaCarga = 'edad_50_inicio' | 'edad_65' | 'edad_65_inicio' | 'imc_30' | 'imc_35';
+export type IdReglaCarga = 'edad_50_inicio' | 'edad_65' | 'edad_65_inicio' | 'imc_30' | 'imc_35' | 'no_logrado';
 
 interface EfectoCarga {
   intensidadMax?: Intensidad;
@@ -30,8 +30,11 @@ export interface ReglaCarga {
   id: IdReglaCarga;
   /** Texto para la persona; también se envía a la IA para que pueda explicarlo. */
   texto: string;
-  /** «carga_concentrada»: ejercicios que cargan el cuerpo sobre una pierna o la punta de los pies. */
-  alcance: 'todos' | 'carga_concentrada';
+  /**
+   * «carga_concentrada»: ejercicios que cargan el cuerpo sobre una pierna o la punta de los pies.
+   * «no_logrados»: ejercicios que la persona no completó en sus últimas sesiones (no depende del perfil).
+   */
+  alcance: 'todos' | 'carga_concentrada' | 'no_logrados';
   efecto: EfectoCarga;
 }
 
@@ -56,10 +59,15 @@ export const REGLAS_CARGA: Record<IdReglaCarga, ReglaCarga> = {
     id: 'imc_35', alcance: 'carga_concentrada', efecto: { descansoAmpliado: true },
     texto: 'Según tu peso y estatura: además, más descanso en esos ejercicios.',
   },
+  no_logrado: {
+    id: 'no_logrado', alcance: 'no_logrados', efecto: { intensidadMax: 'reducida' },
+    texto: 'Ejercicios que no completaste en tus últimas 3 sesiones: menos repeticiones.',
+  },
 };
 
 /** Orden en que se muestran. */
-export const ORDEN_REGLAS: readonly IdReglaCarga[] = ['edad_50_inicio', 'edad_65', 'edad_65_inicio', 'imc_30', 'imc_35'];
+export const ORDEN_REGLAS: readonly IdReglaCarga[] = ['edad_50_inicio', 'edad_65', 'edad_65_inicio', 'imc_30', 'imc_35',
+  'no_logrado'];
 
 const ORDEN_INTENSIDAD: readonly Intensidad[] = ['completa', 'reducida', 'minima'];
 
@@ -110,12 +118,16 @@ export interface TopeCarga {
   reglas: IdReglaCarga[];
 }
 
-/** Tope para un ejercicio concreto, o null si ninguna regla lo afecta. */
+/**
+ * Tope para un ejercicio concreto, o null si ninguna regla lo afecta. `noLogrados`: ids de ejercicios que la persona
+ * no completó en sus últimas 3 sesiones (ver `ejerciciosNoLogrados` en sesion.ts); a esos se les baja la intensidad.
+ */
 export function topeCarga(p: PerfilCarga | undefined, nivel: Level,
-  ejercicio: { funcion: string; tags: readonly string[] }): TopeCarga | null {
-  if (!p) return null;
-  const reglas = reglasDelPerfil(p, nivel)
-    .filter((id) => REGLAS_CARGA[id].alcance === 'todos' || cargaConcentrada(ejercicio));
+  ejercicio: { id?: string; funcion: string; tags: readonly string[] },
+  noLogrados: readonly string[] = []): TopeCarga | null {
+  const reglas: IdReglaCarga[] = p ? reglasDelPerfil(p, nivel)
+    .filter((id) => REGLAS_CARGA[id].alcance === 'todos' || cargaConcentrada(ejercicio)) : [];
+  if (ejercicio.id && noLogrados.includes(ejercicio.id)) reglas.push('no_logrado');
   if (!reglas.length) return null;
   const tope: TopeCarga = { intensidadMax: 'completa', descansoAmpliado: false, seriesMax: null, reglas };
   for (const id of reglas) {

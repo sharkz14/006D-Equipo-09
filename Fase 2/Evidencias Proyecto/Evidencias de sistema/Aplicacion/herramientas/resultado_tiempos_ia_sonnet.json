@@ -1,0 +1,224 @@
+{
+  "version": "tiempos-ia-0.2",
+  "fecha": "2026-11-24T22:56:11.051Z",
+  "simulado": false,
+  "modelo": "claude-sonnet-5-5",
+  "contrato": "kinetia-rutina-ia-0.2",
+  "servidor_sha256": "ce95428139abfda268db6ffa931d56967b2273a02ac7e793b9af4807f0b9699a",
+  "node": "v24.21.0",
+  "repeticiones": 2,
+  "limite_app_ms": 45000,
+  "resumen": {
+    "respuestas": 20,
+    "correctas": 20,
+    "errores": 0,
+    "promedio_ms": 10875,
+    "mediana_ms": 10514,
+    "p90_ms": 17204,
+    "minimo_ms": 4248,
+    "maximo_ms": 18330,
+    "sobre_45_s": 0
+  },
+  "resultados": [
+    {
+      "id": "P20_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 4556,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 3963,
+      "tokens_salida": 446,
+      "ejercicios": "K01 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "P20_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 4743,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 3963,
+      "tokens_salida": 537,
+      "ejercicios": "K01 2s reducida · K06 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "P30_M1",
+      "rep": 1,
+      "ok": true,
+      "ms": 9453,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5188,
+      "tokens_salida": 1297,
+      "ejercicios": "K01 2s completa · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "P30_M1",
+      "rep": 2,
+      "ok": true,
+      "ms": 10751,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5188,
+      "tokens_salida": 1454,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "P40_PC_imc32",
+      "rep": 1,
+      "ok": true,
+      "ms": 11824,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5363,
+      "tokens_salida": 1535,
+      "ejercicios": "K01 2s completa · K03 2s reducida · K09 2s reducida · K06 2s reducida · K11 2s reducida · K14 2s minima"
+    },
+    {
+      "id": "P40_PC_imc32",
+      "rep": 2,
+      "ok": true,
+      "ms": 10514,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5363,
+      "tokens_salida": 1419,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s reducida · K06 2s reducida · K11 2s reducida · K14 2s reducida"
+    },
+    {
+      "id": "P30_PC_edad55",
+      "rep": 1,
+      "ok": true,
+      "ms": 11604,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4923,
+      "tokens_salida": 1487,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "P30_PC_edad55",
+      "rep": 2,
+      "ok": true,
+      "ms": 9432,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4923,
+      "tokens_salida": 1223,
+      "ejercicios": "K01 2s reducida · K03 2s reducida · K09 2s completa · K06 2s completa · K11 2s reducida"
+    },
+    {
+      "id": "I20_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 8180,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4278,
+      "tokens_salida": 1051,
+      "ejercicios": "K01 2s completa · K08 2s completa · K12 2s reducida"
+    },
+    {
+      "id": "I20_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 7714,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4278,
+      "tokens_salida": 921,
+      "ejercicios": "K01 2s completa · K08 2s completa · K12 2s reducida"
+    },
+    {
+      "id": "I30_M1",
+      "rep": 1,
+      "ok": true,
+      "ms": 16356,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5479,
+      "tokens_salida": 2154,
+      "ejercicios": "K02 2s reducida · K04 2s reducida · K05 2s reducida · K10 2s completa · K11 2s completa"
+    },
+    {
+      "id": "I30_M1",
+      "rep": 2,
+      "ok": true,
+      "ms": 18330,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 5479,
+      "tokens_salida": 2257,
+      "ejercicios": "K02 2s reducida · K04 2s reducida · K05 2s completa · K10 2s completa · K11 2s completa"
+    },
+    {
+      "id": "I40_PC",
+      "rep": 1,
+      "ok": true,
+      "ms": 17204,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 6024,
+      "tokens_salida": 2138,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa · K06 2s completa · K12 2s completa · K13 2s completa · K14 2s completa"
+    },
+    {
+      "id": "I40_PC",
+      "rep": 2,
+      "ok": true,
+      "ms": 14126,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 6024,
+      "tokens_salida": 1813,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa · K06 2s completa · K12 2s completa · K13 2s reducida · K14 2s completa"
+    },
+    {
+      "id": "I30_PC_sin_suelo",
+      "rep": 1,
+      "ok": true,
+      "ms": 4478,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4047,
+      "tokens_salida": 470,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa"
+    },
+    {
+      "id": "I30_PC_sin_suelo",
+      "rep": 2,
+      "ok": true,
+      "ms": 4248,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4047,
+      "tokens_salida": 487,
+      "ejercicios": "K01 2s completa · K03 2s completa · K09 2s completa"
+    },
+    {
+      "id": "I20_M1_edad66",
+      "rep": 1,
+      "ok": true,
+      "ms": 10984,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4486,
+      "tokens_salida": 1298,
+      "ejercicios": "K01 2s reducida · K05 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "I20_M1_edad66",
+      "rep": 2,
+      "ok": true,
+      "ms": 10050,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 4486,
+      "tokens_salida": 1290,
+      "ejercicios": "K01 2s reducida · K05 2s reducida · K11 2s reducida"
+    },
+    {
+      "id": "I40_M1_sin_una_pierna",
+      "rep": 1,
+      "ok": true,
+      "ms": 17548,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 6297,
+      "tokens_salida": 2240,
+      "ejercicios": "K02 2s reducida · K04 2s reducida · K05 2s reducida · K10 2s reducida · K12 2s completa · K13 2s reducida · K14 2s completa"
+    },
+    {
+      "id": "I40_M1_sin_una_pierna",
+      "rep": 2,
+      "ok": true,
+      "ms": 15397,
+      "modelo": "claude-sonnet-5-5",
+      "tokens_entrada": 6297,
+      "tokens_salida": 2003,
+      "ejercicios": "K02 2s completa · K04 2s reducida · K05 2s completa · K10 2s completa · K12 2s completa · K13 2s reducida · K14 2s completa"
+    }
+  ]
+}

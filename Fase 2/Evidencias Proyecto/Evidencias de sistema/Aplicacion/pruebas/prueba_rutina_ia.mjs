@@ -82,7 +82,7 @@ await prueba('Respuesta con la forma de Claude: elige, ajusta la dosis a la baja
   const r = await ia.generarRutinaConIA(BASE, PERFIL_MAYOR.nivel === 'P' ? { ...PERFIL_MAYOR, nivel: 'I' } : PERFIL_MAYOR,
     { url: 'http://local/ia', fetchImpl: fetchServidor({ ANTHROPIC_API_KEY: 'prueba' }, claude) });
   assert.strictEqual(r.origen, 'ia', r.aviso);
-  assert.strictEqual(cuerpoEnviado.model, 'claude-haiku-5-5');
+  assert.strictEqual(cuerpoEnviado.model, 'claude-sonnet-5-5'); // modelo por defecto desde el 24-11-2026
   assert.strictEqual(cuerpoEnviado.output_config.format.type, 'json_schema');
   assert.ok(cuerpoEnviado.messages[0].content.includes('58 años'));
   const puente = cupo(r.rutina, 'puente'); const db = cupo(r.rutina, 'dead_bug');

@@ -333,7 +333,7 @@ function filaARegistro(fila: FilaSesion): RegistroSesion | null {
 export async function leerHistorialSesiones(): Promise<{ recientes: RegistroSesion[]; total: number }> {
   try {
     const base = await obtenerBase();
-    const filas = await base.getAllAsync<FilaSesion>('SELECT * FROM sesion ORDER BY id DESC LIMIT 5');
+    const filas = await base.getAllAsync<FilaSesion>('SELECT * FROM sesion ORDER BY id DESC LIMIT 10');
     const cuenta = await base.getFirstAsync<{ total: number }>('SELECT COUNT(*) AS total FROM sesion');
     // Una fila dañada corta la secuencia: la racha no salta por encima de ella.
     const recientes: RegistroSesion[] = [];

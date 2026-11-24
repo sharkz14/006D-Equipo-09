@@ -32,6 +32,8 @@ export interface GeneratorInput {
   deadBugIA?: SolicitudDeadBug;
   /** Edad, peso y estatura: fijan topes de carga (ver carga-perfil.ts). Sin perfil, no hay topes. */
   perfilCarga?: PerfilCarga;
+  /** Ejercicios que la persona no completó en sus últimas 3 sesiones: se les baja la intensidad (regla no_logrado). */
+  noLogrados?: string[];
 }
 export interface Dose {
   series: number;
@@ -186,6 +188,7 @@ function copyInput(input: GeneratorInput): GeneratorInput {
       : { ...input.deadBugIA };
   }
   if (input.perfilCarga && typeof input.perfilCarga === 'object') result.perfilCarga = { ...input.perfilCarga };
+  if (Array.isArray(input.noLogrados)) result.noLogrados = [...input.noLogrados];
   return result;
 }
 
@@ -494,6 +497,9 @@ function buildRoutine(input: GeneratorInput, catalog: Record<string, CatalogExer
     return stop('entrada_invalida', 'Revisar las opciones de cierre.');
   if (input.perfilCarga !== undefined && !perfilCargaValido(input.perfilCarga))
     return stop('entrada_invalida', 'Revisar edad, peso y estatura del perfil.');
+  if (input.noLogrados !== undefined &&
+      (!Array.isArray(input.noLogrados) || input.noLogrados.some(id => !CATALOG[id])))
+    return stop('entrada_invalida', 'Ejercicio no logrado desconocido; no se ignora.');
   if (input.filtroSuperado !== true)
     return stop('filtro_no_superado', 'No iniciar sesión; el generador no interpreta diagnósticos.');
 
@@ -549,7 +555,7 @@ function buildRoutine(input: GeneratorInput, catalog: Record<string, CatalogExer
     used.add(selected.familia);
     // Ficha → ajuste elegido (IA o ninguno) → tope por edad y peso. Cada paso solo puede bajar la dosis.
     const fichaDose = templateDose(key, selected, nivel);
-    const tope = topeCarga(input.perfilCarga, nivel, selected);
+    const tope = topeCarga(input.perfilCarga, nivel, selected, input.noLogrados);
     const d = applyAdjustment(fichaDose, withProfileLimit(fichaDose, selection.ajusteDosis, tope));
     const ajustePerfil = describeProfileLimit(applyAdjustment(fichaDose, selection.ajusteDosis), d, tope);
     result.principal.push({ id: selected.id, nombre: selected.nombre, familia: selected.familia,
@@ -558,8 +564,9 @@ function buildRoutine(input: GeneratorInput, catalog: Record<string, CatalogExer
       versionFicha: selected.versionFicha, dosis: d, conteo: totals(selected, d), seleccion: selection,
       ...(ajustePerfil ? { ajustePerfil } : {}) });
   }
-  if (input.perfilCarga) {
-    const reglas = new Set(result.principal.flatMap(item => topeCarga(input.perfilCarga, nivel, item)?.reglas ?? []));
+  if (input.perfilCarga || input.noLogrados?.length) {
+    const reglas = new Set(result.principal.flatMap(item =>
+      topeCarga(input.perfilCarga, nivel, item, input.noLogrados)?.reglas ?? []));
     result.cargaPerfil = { version: VERSION_CARGA, reglas: ORDEN_REGLAS.filter(id => reglas.has(id)) };
   }
   if (!result.principal.length)
@@ -774,7 +781,7 @@ export function planCupos(input: GeneratorInput): PlanCupos {
         const ex = CATALOG[id];
         return { id, nombre: ex.nombre, nivelMinimo: ex.nivelMinimo, lateralidad: ex.lateralidad,
           equipo: ex.equipo, dosisFicha: templateDose(key, ex, input.nivel),
-          tope: topeCarga(input.perfilCarga, input.nivel, ex) };
+          tope: topeCarga(input.perfilCarga, input.nivel, ex, input.noLogrados) };
       }),
   }));
   return { estado: 'ok', plantilla: key, cupos, respaldo };

@@ -42,6 +42,31 @@ await prueba('Web: solo la propia página puede pedir rutinas (otro origen o sin
   return `otro origen ${otro.status} · sin origen ${sin.status} · propio ${propio.status}`;
 });
 
+await prueba('App instalada: entra solo con la contraseña de la app (sin ella, incorrecta o sin configurar → 403)', async () => {
+  const env = { KINETIA_SIMULADO: '1', KINETIA_TOKEN_APP: 'contrasena-app-de-prueba' };
+  const correcta = await estado(await sitio.manejarSitio(post(solicitudValida(),
+    { 'x-kinetia-token': 'contrasena-app-de-prueba' }), env));
+  const sin = await estado(await sitio.manejarSitio(post(solicitudValida()), env));
+  const incorrecta = await estado(await sitio.manejarSitio(post(solicitudValida(),
+    { 'x-kinetia-token': 'otra-contrasena' }), env));
+  const sinConfigurar = await estado(await sitio.manejarSitio(post(solicitudValida(),
+    { 'x-kinetia-token': 'contrasena-app-de-prueba' }), { KINETIA_SIMULADO: '1' }));
+  assert.strictEqual(correcta.status, 200);
+  assert.strictEqual(sin.status, 403);
+  assert.strictEqual(incorrecta.status, 403);
+  assert.strictEqual(sinConfigurar.status, 403);
+  return `correcta ${correcta.status} · sin contraseña ${sin.status} · incorrecta ${incorrecta.status} · ` +
+    `sin secreto en el servidor ${sinConfigurar.status}`;
+});
+
+await prueba('La contraseña de la app no sirve desde otra página web (otro origen → 403)', async () => {
+  const env = { KINETIA_SIMULADO: '1', KINETIA_TOKEN_APP: 'contrasena-app-de-prueba' };
+  const r = await estado(await sitio.manejarSitio(post(solicitudValida(),
+    { origin: 'https://otro-sitio.com', 'x-kinetia-token': 'contrasena-app-de-prueba' }), env));
+  assert.strictEqual(r.status, 403);
+  return `otro origen con la contraseña: ${r.status}`;
+});
+
 await prueba('Web: /api/estado informa el modo sin mostrar la clave', async () => {
   const r = await estado(await sitio.manejarSitio(new Request(`${SITIO}/api/estado`), { ANTHROPIC_API_KEY: CLAVE_FALSA }));
   assert.strictEqual(r.status, 200);
@@ -151,7 +176,7 @@ if (distWeb && fs.existsSync(distWeb)) {
   });
 }
 
-fs.writeFileSync('resultado_prueba_seguridad.json', JSON.stringify({ version: 'seguridad-0.1', fecha: new Date().toISOString(),
+fs.writeFileSync('resultado_prueba_seguridad.json', JSON.stringify({ version: 'seguridad-0.2', fecha: new Date().toISOString(),
   resultados }, null, 2) + '\n');
 for (const r of resultados) console.log(`${r.ok ? '✓' : '✗'} ${r.nombre}${r.ok ? '' : ` → ${r.error}`}`);
 console.log(`\n${resultados.length - fallos}/${resultados.length} pruebas correctas.`);

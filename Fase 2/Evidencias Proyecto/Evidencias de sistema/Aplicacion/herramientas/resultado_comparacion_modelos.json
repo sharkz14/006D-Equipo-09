@@ -1,0 +1,100 @@
+{
+  "version": "comparacion-modelos-0.1",
+  "fecha": "2026-11-24T23:08:20.793Z",
+  "precios_usd_por_millon": {
+    "claude-haiku-5-5": {
+      "entrada": 0.1,
+      "salida": 0.5
+    },
+    "claude-sonnet-5-5": {
+      "entrada": 2,
+      "salida": 10
+    },
+    "claude-opus-5-5": {
+      "entrada": 4,
+      "salida": 20
+    }
+  },
+  "modelos": [
+    {
+      "etiqueta": "haiku",
+      "modelo": "claude-haiku-5-5",
+      "consultas": 93,
+      "errores": 0,
+      "coincidencia_respuestas": {
+        "coinciden": 88,
+        "de": 90
+      },
+      "coincidencia_historias": {
+        "coinciden": 29,
+        "de": 30
+      },
+      "historias_consistentes": {
+        "consistentes": 30,
+        "de": 31
+      },
+      "eleccion_aceptable": {
+        "aceptables": 31,
+        "de": 31
+      },
+      "tiempos": {
+        "respuestas": 20,
+        "correctas": 20,
+        "promedio_ms": 9827,
+        "mediana_ms": 8731,
+        "p90_ms": 13683,
+        "maximo_ms": 15364,
+        "sobre_45_s": 0
+      },
+      "tokens": {
+        "respuestas_con_dato": 113,
+        "entrada_promedio": 4408,
+        "salida_promedio": 1637
+      },
+      "costo_usd": {
+        "por_rutina": 0.00126,
+        "por_1000_rutinas": 1.26
+      }
+    },
+    {
+      "etiqueta": "sonnet",
+      "modelo": "claude-sonnet-5-5",
+      "consultas": 93,
+      "errores": 0,
+      "coincidencia_respuestas": {
+        "coinciden": 90,
+        "de": 90
+      },
+      "coincidencia_historias": {
+        "coinciden": 30,
+        "de": 30
+      },
+      "historias_consistentes": {
+        "consistentes": 31,
+        "de": 31
+      },
+      "eleccion_aceptable": {
+        "aceptables": 31,
+        "de": 31
+      },
+      "tiempos": {
+        "respuestas": 20,
+        "correctas": 20,
+        "promedio_ms": 10875,
+        "mediana_ms": 10514,
+        "p90_ms": 17204,
+        "maximo_ms": 18330,
+        "sobre_45_s": 0
+      },
+      "tokens": {
+        "respuestas_con_dato": 113,
+        "entrada_promedio": 4408,
+        "salida_promedio": 1168
+      },
+      "costo_usd": {
+        "por_rutina": 0.0205,
+        "por_1000_rutinas": 20.5
+      }
+    }
+  ]
+}

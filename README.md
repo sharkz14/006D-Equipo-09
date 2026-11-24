@@ -44,22 +44,24 @@ flowchart LR
 |---|---|
 | Aplicación | React Native 0.86, Expo SDK 57, Expo Router y TypeScript |
 | Datos | SQLite (`expo-sqlite`), solo en el dispositivo |
-| Inteligencia artificial | Claude (`claude-haiku-5-5`) con salida estructurada (esquema JSON con opciones cerradas) |
+| Inteligencia artificial | Claude Sonnet 5.5 (`claude-sonnet-5-5`) con salida estructurada (esquema JSON con opciones cerradas) |
 | Servidor de IA | JavaScript estándar, sin dependencias: Node.js 18+ o Cloudflare Pages |
 | Publicación web | Cloudflare Pages, con Wrangler |
 
 La clave de la API vive solo en el servidor; la app nunca la conoce. El nombre de la persona nunca se envía a la IA.
 
-## Resultados principales (06-11-2026)
+## Resultados principales (24-11-2026)
 
-- **Pruebas automáticas:** 71 de 71 correctas (unitarias, de integración y de seguridad), más una prueba de rendimiento.
-- **Evaluación de la IA con un preparador físico:**
-  - en 31 historias reales, su elección coincidió con la del preparador en 30 de 30 (antes de ajustar el prompt, en 18
-    de 30);
+- **Pruebas automáticas:** 82 de 82 correctas (unitarias, de integración, de seguridad y de fallas repetidas), más una
+  prueba de rendimiento.
+- **Evaluación de la IA con un preparador físico** (31 historias con su elección; 30 con una preferencia clara):
+  - Claude Sonnet 5.5, el modelo actual, coincidió en 30 de 30 y eligió lo mismo en las 3 repeticiones de cada historia;
+  - Claude Haiku 5.5, el modelo anterior, coincidió en 29 de 30 (en 18 de 30 antes de ajustar las instrucciones);
   - los árboles de decisión de la Fase 2 coincidían en 23 de 30;
   - el resultado tiene límites que se explican en el documento técnico.
-- **Tiempo de respuesta de la IA:** 9,7 segundos en promedio en 20 consultas reales. Ninguna superó los 45 segundos que
-  espera la app.
+- **Tiempo de respuesta de la IA:** 10,9 segundos en promedio con Sonnet (9,8 con Haiku) en 20 consultas reales.
+  Ninguna superó los 45 segundos que espera la app.
+- **Costo de la IA:** unos 2 centavos de dólar por rutina con Sonnet.
 - **Rutina por reglas:** se genera en 0,03 milisegundos en promedio.
 
 ## Cómo está organizado este repositorio
@@ -82,6 +84,7 @@ La clave de la API vive solo en el servidor; la app nunca la conoce. El nombre d
 - **Manual de usuario:** cada pantalla explicada con capturas. [PDF](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Kinetia_manual_usuario_v1.0.pdf) ·
   [Word](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Kinetia_manual_usuario_v1.0.docx)
 - [Pruebas automáticas: qué revisan y cómo correrlas](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/pruebas/LEEME.md)
+- [Comparación de Claude Haiku 5.5 y Sonnet 5.5 (resultados)](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/herramientas/resultado_comparacion_modelos.json)
 - [Evaluación de la IA con el preparador físico](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/evidencias/Evaluacion_IA_preparador.md)
 - [Servidor de IA: cómo usarlo](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/servidor/LEEME.md)
 - [Cómo publicar la versión web](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/herramientas/PUBLICAR_WEB.md)

@@ -1,0 +1,51 @@
+{
+  "version": "fallas-0.1",
+  "fecha": "2026-11-24T23:35:07.330Z",
+  "resultados": [
+    {
+      "nombre": "IA: una falla rápida (servicio caído) se reintenta una vez y la segunda vez responde",
+      "ok": true,
+      "detalle": "503 → reintento → IA · sin conexión → reintento → IA"
+    },
+    {
+      "nombre": "IA: si vuelve a fallar, rutina por reglas con el motivo (solo un reintento)",
+      "ok": true,
+      "detalle": "2 llamadas · «No se pudo conectar con el servicio de IA. Se usó la rutina habitual.»"
+    },
+    {
+      "nombre": "IA: no se reintenta si ya esperó el máximo, si el servicio rechazó la solicitud o si la respuesta no es válida",
+      "ok": true,
+      "detalle": "tardanza: 1 llamada · 403: 1 llamada · respuesta inválida: 1 llamada"
+    },
+    {
+      "nombre": "IA: la cuenta de fallas seguidas llega a 3 (aviso) y vuelve a 0 cuando la IA responde",
+      "ok": true,
+      "detalle": "falla, falla, (sin intento), falla → 3 · responde → 0"
+    },
+    {
+      "nombre": "No logrado con versión más fácil: el puente a una pierna, 3 veces sin completar → puente bilateral",
+      "ok": true,
+      "detalle": "K08 → K06 en la rutina por reglas y en las opciones que recibe la IA"
+    },
+    {
+      "nombre": "No logrado sin versión más fácil: se mantiene con menos repeticiones y se explica el motivo",
+      "ok": true,
+      "detalle": "K01: 10 → 8 repeticiones · la IA recibe el límite y el motivo"
+    },
+    {
+      "nombre": "No cuenta como no logrado: sesiones detenidas por dolor, ejercicios a los que no llegó, solo 2 fallas o un logro entre medio",
+      "ok": true,
+      "detalle": "dolor · abandono antes del ejercicio · 2 fallas · logro entre medio → sin ajuste; saltarlo sí cuenta"
+    },
+    {
+      "nombre": "El ajuste se levanta con 2 sesiones seguidas fáciles y completas, o a los 30 días",
+      "ok": true,
+      "detalle": "1 fácil: sigue · 2 fáciles: se levanta · fallas de hace más de 30 días: no aplica"
+    },
+    {
+      "nombre": "Dolor: se cuentan las sesiones seguidas con dolor desde la más reciente (3 → aviso firme)",
+      "ok": true,
+      "detalle": "3 seguidas → 3 · una sin dolor corta la cuenta"
+    }
+  ]
+}
