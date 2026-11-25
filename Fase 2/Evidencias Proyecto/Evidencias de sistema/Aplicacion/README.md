@@ -27,6 +27,7 @@ equivoca, usa la rutina por reglas.
   ejercicio queda sin completar en 3 sesiones, se cambia por su versión más fácil o se baja su intensidad; con dolor en
   3 sesiones seguidas, recomienda consultar con un especialista.
 - **Versión web** con el servicio de IA en la misma dirección (Cloudflare Pages).
+- **APK para Android**, compilado con EAS Build (Expo), como respaldo de la versión web.
 
 ## Cómo abrirla en el PC (Android)
 
@@ -83,7 +84,7 @@ El [manual de usuario](../../Evidencias%20de%20documentaci%C3%B3n/Kinetia_manual
 | Variable | Dónde | Para qué |
 |---|---|---|
 | `EXPO_PUBLIC_KINETIA_IA_URL` | App (`.env.local`) | Dirección del servicio de IA. Sin ella, solo reglas. |
-| `EXPO_PUBLIC_KINETIA_IA_TOKEN` | App (`.env.local`) | Opcional; debe coincidir con `KINETIA_TOKEN`. No es secreto. |
+| `EXPO_PUBLIC_KINETIA_IA_TOKEN` | App (`.env.local` o variable de EAS) | En el APK, contraseña de la app; debe coincidir con `KINETIA_TOKEN_APP` (en el servidor local, con `KINETIA_TOKEN`). Va dentro de la app, así que frena el uso casual, pero no es un secreto fuerte: la protección final es el límite de gasto en la consola de Anthropic. |
 | `EXPO_PUBLIC_KINETIA_DEMO` | App (web) | Modo demostración: muestra las fichas en borrador con el aviso de prototipo. |
 | `ANTHROPIC_API_KEY` | Servidor (secreto) | Clave de la API de Claude. |
 | `KINETIA_MODELO` | Servidor | Modelo de Claude; por defecto, `claude-sonnet-5-5` (también admite `claude-haiku-5-5`). |
@@ -101,6 +102,23 @@ npx wrangler@4 pages deploy .\dist-web --project-name kinetia --branch main
 
 La clave se guarda una sola vez como secreto `ANTHROPIC_API_KEY` en el panel de Cloudflare. Paso a paso en
 [`herramientas/PUBLICAR_WEB.md`](herramientas/PUBLICAR_WEB.md).
+
+## Instalar en Android (APK)
+
+El APK se compila en la nube con EAS Build, el servicio de Expo, así que no se necesita Android Studio para crearlo:
+
+```powershell
+npx eas-cli@latest build -p android --profile apk
+```
+
+- El perfil `apk` (en `eas.json`) usa el servicio de IA publicado (`https://kinetia.pages.dev/api/rutina`).
+- La contraseña de la app (`EXPO_PUBLIC_KINETIA_IA_TOKEN`) está guardada como variable de EAS, en el entorno "preview",
+  y debe coincidir con el secreto `KINETIA_TOKEN_APP` de Cloudflare. No está en este repositorio.
+- La firma del APK la crea y guarda Expo.
+- Para instalarlo: abrir el link que entrega EAS en un teléfono Android, o arrastrar el archivo `.apk` sobre la ventana
+  del emulador.
+
+Probado el 25-11-2026 en el emulador de Android Studio: cuestionario, rutina con IA y sesión completa.
 
 ## Cómo está organizada
 

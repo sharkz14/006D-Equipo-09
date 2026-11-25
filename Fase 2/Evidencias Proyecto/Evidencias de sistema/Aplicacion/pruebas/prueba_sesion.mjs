@@ -42,8 +42,11 @@ await prueba('Animaciones: todo paso que puede aparecer en una sesión tiene la 
   const app = path.resolve(servidorDir, '..');
   const datos = fs.readFileSync(path.join(app, 'src/components/animaciones-datos.ts'), 'utf8');
   const conAnimacion = [...datos.matchAll(/^ {2}([A-Z]\d{2}): \{$/gm)].map((m) => m[1]);
-  for (const archivo of datos.matchAll(/require\('@\/(assets\/images\/ejercicios\/[a-z0-9]+\.(?:gif|png))'\)/g))
+  for (const archivo of datos.matchAll(/require\('@\/(assets\/images\/ejercicios\/[a-z0-9_]+\.(?:gif|png))'\)/g))
     assert.ok(fs.existsSync(path.join(app, archivo[1])), archivo[1]);
+  // Android no admite dos recursos con el mismo nombre y distinta extensión (k01.gif y k01.png): el APK no compila.
+  const nombres = fs.readdirSync(path.join(app, 'assets/images/ejercicios')).map((f) => f.replace(/\.[^.]+$/, ''));
+  assert.strictEqual(new Set(nombres).size, nombres.length, 'Hay animaciones con el mismo nombre y distinta extensión');
   const posibles = new Set(Object.keys(gen.CATALOG));
   for (const c of configuraciones) {
     const r = gen.generateRoutine(c);

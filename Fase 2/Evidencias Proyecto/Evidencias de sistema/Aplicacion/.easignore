@@ -1,0 +1,36 @@
+# Qué NO se sube a la nube de Expo al compilar el APK (reemplaza a .gitignore solo para EAS).
+# La contraseña de la app (EXPO_PUBLIC_KINETIA_IA_TOKEN) se guarda como variable de EAS, no en archivos.
+
+# Igual que .gitignore
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+example
+/ios
+/android
+
+# No los necesita la app instalada
+dist-web/
+dist-web-*/
+documentacion_fase3/
+pruebas/
+evidencias/
+*.zip
+herramientas/resultado_*.json

@@ -12,7 +12,8 @@ Para cada animación este script:
 - escribe src/components/animaciones-datos.ts (no editar a mano).
 
 Uso (en la carpeta del proyecto):   python herramientas/optimizar_animaciones.py
-Requiere Pillow. Resultado: assets/images/ejercicios/<id>.gif y .png
+Requiere Pillow. Resultado: assets/images/ejercicios/<id>.gif y <id>_fija.png
+(nombres distintos: Android no admite dos recursos con el mismo nombre y distinta extensión)
 """
 import os
 
@@ -143,7 +144,7 @@ def preparar(id_, archivo, forma, clave):
     gif = os.path.join(SALIDA, f'{nombre}.gif')
     indexados[0].save(gif, save_all=True, append_images=indexados[1:], duration=duraciones, loop=0, optimize=True,
                       disposal=1)
-    png = os.path.join(SALIDA, f'{nombre}.png')
+    png = os.path.join(SALIDA, f'{nombre}_fija.png')
     cuadros[clave].save(png, optimize=True)
     print(f'{id_}: {forma:5s} {ancho}×{alto}, {len(cuadros)} cuadros, {os.path.getsize(gif) // 1024} KB · '
           f'fija (cuadro {clave}) {os.path.getsize(png) // 1024} KB')
@@ -161,7 +162,7 @@ def escribir_datos(filas):
         lineas += [
             f'  {id_}: {{',
             f"    animada: require('@/assets/images/ejercicios/{nombre}.gif'),",
-            f"    fija: require('@/assets/images/ejercicios/{nombre}.png'),",
+            f"    fija: require('@/assets/images/ejercicios/{nombre}_fija.png'),",
             f'    proporcion: {ancho} / {alto},',
             f"    descripcion: '{descripcion}',",
             '  },',
