@@ -28,7 +28,7 @@ Responde siempre la primera variante compatible. Sirve para probar el recorrido 
    $env:ANTHROPIC_API_KEY="sk-ant-..."
    node servidor\local.mjs
    ```
-   Debe decir `Kinetia IA escuchando en http://localhost:8787 · modo Claude (claude-haiku-5-5)`.
+   Debe decir `Kinetia IA escuchando en http://localhost:8787 · modo Claude (claude-sonnet-5-5)`.
 4. Crea el archivo `.env.local` en la raíz del proyecto (copia `.env.example`):
    ```
    EXPO_PUBLIC_KINETIA_IA_URL=http://10.0.2.2:8787
@@ -43,8 +43,9 @@ PowerShell: no la escribas en archivos del proyecto ni la subas a GitHub.
 |---|---|
 | `ANTHROPIC_API_KEY` | Clave de Claude. Obligatoria fuera del modo simulado. |
 | `ANTHROPIC_WORKSPACE_ID` | Solo si la clave no está asociada a un workspace. |
-| `KINETIA_MODELO` | Modelo; por defecto `claude-haiku-5-5`. |
+| `KINETIA_MODELO` | Modelo; por defecto `claude-sonnet-5-5` (también admite `claude-haiku-5-5`). |
 | `KINETIA_TOKEN` | Opcional. Si se define, la app debe enviar el mismo valor (`EXPO_PUBLIC_KINETIA_IA_TOKEN`). |
+| `KINETIA_TOKEN_APP` | Solo en Cloudflare. Contraseña de la app instalada (APK): permite pedidos sin origen web si traen ese valor. No es la clave de la API. |
 | `KINETIA_SIMULADO` | `1` para responder sin llamar a Claude. |
 | `PORT` | Puerto local; por defecto 8787. |
 

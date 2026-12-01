@@ -1,6 +1,6 @@
 # Kinetia · Evidencias de sistema
 
-Karla Acuña Bravo · actualizado el 16 de noviembre de 2026
+Karla Acuña Bravo · actualizado el 1 de diciembre de 2026
 
 Esta carpeta reúne el código de Kinetia y las evidencias técnicas que lo acompañan.
 
@@ -19,3 +19,5 @@ El documento técnico y el manual de usuario están en la carpeta
   restos de Angular/Ionic que la app no usaba y se reemplazó el README de ejemplo por instrucciones en español.
 - **Noviembre de 2026:** la app se actualizó con la IA generativa, la sesión guiada, las animaciones y el rediseño, y se
   agregaron las pruebas automáticas.
+- **24 y 25 de noviembre de 2026:** la IA pasó a Claude Sonnet 5.5 tras compararlo con Haiku, se agregaron reglas para
+  fallas repetidas (82 pruebas en total) y se compiló el APK para Android con EAS Build.

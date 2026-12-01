@@ -47,6 +47,7 @@ flowchart LR
 | Inteligencia artificial | Claude Sonnet 5.5 (`claude-sonnet-5-5`) con salida estructurada (esquema JSON con opciones cerradas) |
 | Servidor de IA | JavaScript estándar, sin dependencias: Node.js 18+ o Cloudflare Pages |
 | Publicación web | Cloudflare Pages, con Wrangler |
+| App Android | APK compilado con EAS Build (Expo) |
 
 La clave de la API vive solo en el servidor; la app nunca la conoce. El nombre de la persona nunca se envía a la IA.
 
@@ -69,7 +70,7 @@ La clave de la API vive solo en el servidor; la app nunca la conoce. El nombre d
 | Carpeta | Contenido |
 |---|---|
 | [`Fase 1/`](Fase%201/) | Definición del proyecto, presentación, autoevaluación y diario de reflexión. |
-| [`Fase 2/Evidencias Grupales/`](Fase%202/Evidencias%20Grupales/) | Guías de desarrollo e informe final de la Fase 2, y planillas de evaluación. |
+| [`Fase 2/Evidencias Grupales/`](Fase%202/Evidencias%20Grupales/) | Guías de desarrollo e informe final de la Fase 2, y planillas de evaluación (avance y final). |
 | [`Fase 2/Evidencias Proyecto/Evidencias de documentación/`](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/) | **Documento técnico y manual de usuario** (Word y PDF, con sus fuentes), catálogo de ejercicios, fichas simples, reglas de generación y revisiones. |
 | [`Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicacion/`](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/) | **Código actual de la app y del servidor de IA** (actualizado en noviembre de 2026) y sus pruebas automáticas. Su README explica cómo abrirla. |
 | [`Fase 2/Evidencias Proyecto/Evidencias de sistema/Base_de_datos/`](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Base_de_datos/) | Esquema SQLite entregado en la Fase 2 (versión 1). La versión 3 está en el código y en el documento técnico. |
@@ -93,6 +94,9 @@ La clave de la API vive solo en el servidor; la app nunca la conoce. El nombre d
 
 - **En la web:** https://kinetia.pages.dev, en un navegador actualizado (no en modo incógnito, porque puede borrar los
   datos).
+- **En Android (APK):** se compila con EAS Build; los pasos están en el
+  [README de la app](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/README.md). El APK no se
+  publica en este repositorio.
 - **En el PC con Android:** se necesitan dos ventanas, una para el servicio de IA (con clave o en modo de prueba, sin
   costo) y otra para Expo. El paso a paso está en el
   [README de la app](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicacion/README.md).
